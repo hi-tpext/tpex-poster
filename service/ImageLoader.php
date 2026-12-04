@@ -53,7 +53,7 @@ class ImageLoader
         $data = curl_exec($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $err = curl_error($ch);
-        curl_close($ch);
+        // PHP 8.0 起 curl 句柄由 GC 自动释放，curl_close 已无效果（PHP 8.5 弃用）
 
         if ($data === false || $data === '' || $code >= 400) {
             throw new RuntimeException("远程图片获取失败: {$url} (HTTP {$code} {$err})");

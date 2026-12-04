@@ -272,9 +272,14 @@
             if (w > 0) { box.style.width = w + 'px'; }
             if (h > 0) { box.style.height = h + 'px'; }
             box.style.opacity = Math.max(0, Math.min(100, intVal(layer.opacity, 100))) / 100;
+            var rawSrc = String(layer.src || '');
+            var isVarSrc = rawSrc.indexOf('{$') !== -1;
             var src = displayValue(layer.src);
             if (src === '') {
                 box.appendChild(imgPlaceholder('未设置 src'));
+            } else if (isVarSrc && src.indexOf('[变量:') === 0) {
+                // 变量无 default 兜底：不发起加载，直接显示变量占位
+                box.appendChild(imgPlaceholder('变量图片\n渲染时按变量值显示'));
             } else {
                 var img = document.createElement('img');
                 img.src = src;
@@ -294,7 +299,7 @@
                     if (img.parentNode) {
                         img.parentNode.removeChild(img);
                     }
-                    box.insertBefore(imgPlaceholder('加载失败'), box.firstChild);
+                    box.insertBefore(imgPlaceholder(isVarSrc ? '变量图片\n渲染时按变量值显示' : '加载失败'), box.firstChild);
                 };
                 img.onload = function () {
                     // 自动尺寸的图片加载完成后重新应用对齐
