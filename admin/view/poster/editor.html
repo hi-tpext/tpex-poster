@@ -1,0 +1,72 @@
+<div id="poster-editor">
+    <div class="pe-toolbar">
+        <div class="pe-tpl-info">
+            <strong id="pe-tpl-name"></strong>
+            <span class="pe-tpl-code" id="pe-tpl-code"></span>
+            <span class="pe-dirty" id="pe-dirty">未保存</span>
+        </div>
+        <div class="pe-zoom">
+            <button type="button" class="pe-btn" id="pe-zoom-fit" title="缩放至适配画布区域">适配</button>
+            <button type="button" class="pe-btn" id="pe-zoom-out" title="缩小 5%">－</button>
+            <input type="number" id="pe-zoom-val" min="5" max="300" step="5" value="60" title="输入缩放百分比（5-300），回车生效"><span class="pe-zoom-unit">%</span>
+            <button type="button" class="pe-btn" id="pe-zoom-in" title="放大 5%">＋</button>
+        </div>
+        <div class="pe-actions">
+            <button type="button" class="pe-btn" id="pe-vars" title="收集模板变量并试填，填值后弹出渲染预览；变量值仅本次有效，不持久化">变量试填</button>
+            <button type="button" class="pe-btn pe-btn-primary" id="pe-render" title="用当前编辑内容调用服务端渲染，查看真实效果">渲染预览</button>
+            <button type="button" class="pe-btn pe-btn-success" id="pe-save">保存</button>
+        </div>
+    </div>
+    <div class="pe-body">
+        <div class="pe-left">
+            <div class="pe-add">
+                <button type="button" class="pe-btn" data-add="text">＋ 文字</button>
+                <button type="button" class="pe-btn" data-add="image">＋ 图片</button>
+                <button type="button" class="pe-btn" data-add="qrcode">＋ 二维码</button>
+            </div>
+            <ul id="pe-layer-list"></ul>
+            <div class="pe-tip">拖动画布元素移动位置，右下角方块调整尺寸；选中后可用方向键微调（Shift 加速）。图层列表支持拖动排序；选中图层会临时置顶显示，不影响保存顺序。</div>
+        </div>
+        <div class="pe-center" id="pe-center">
+            <div id="pe-canvas-wrap"><div id="pe-canvas"></div></div>
+        </div>
+        <div class="pe-right">
+            <div class="pe-tabs">
+                <div class="pe-tab active" data-tab="canvas">画布</div>
+                <div class="pe-tab" data-tab="layer">图层</div>
+                <div class="pe-tab" data-tab="json">JSON</div>
+            </div>
+            <div class="pe-tab-body" id="pe-panel-canvas"></div>
+            <div class="pe-tab-body" id="pe-panel-layer" style="display:none"></div>
+            <div class="pe-tab-body" id="pe-panel-json" style="display:none">
+                <textarea id="pe-json" spellcheck="false"></textarea>
+                <div class="pe-json-bar">
+                    <button type="button" class="pe-btn pe-btn-primary" id="pe-json-apply">应用</button>
+                    <button type="button" class="pe-btn" id="pe-json-format">格式化</button>
+                    <span class="pe-tip-inline">编辑后点「应用」生效</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="pe-preview-overlay" title="点击任意处关闭">
+    <div class="pe-preview-box">
+        <img id="pe-preview-img" alt="渲染预览" />
+    </div>
+</div>
+<div id="pe-vars-overlay" title="点击空白处关闭">
+    <div class="pe-vars-box">
+        <div class="pe-vars-head">
+            <span>变量试填 <em class="pe-tip-inline">仅本次有效，离开页面失效，不写入模板</em></span>
+            <button type="button" class="pe-btn pe-btn-mini" id="pe-vars-close">×</button>
+        </div>
+        <div class="pe-vars-list" id="pe-vars-list"></div>
+        <div class="pe-empty-tip" id="pe-vars-empty" style="display:none">模板中没有检测到 &#123;$var&#125; 变量</div>
+        <div class="pe-vars-bar">
+            <button type="button" class="pe-btn pe-btn-primary" id="pe-vars-render">渲染预览</button>
+            <button type="button" class="pe-btn" id="pe-vars-clear">清空</button>
+        </div>
+    </div>
+</div>
+<div id="pe-toast"></div>
+<script>window.PosterEditorBoot = {$bootJson|raw};</script>

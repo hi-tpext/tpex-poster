@@ -1,0 +1,820 @@
+/* 海报在线设计器（poster.engine） */
+#poster-editor {
+    display: flex;
+    flex-direction: column;
+    height: 600px;
+    min-height: 480px;
+    background: #ffffff;
+    color: #333333;
+    border: 1px solid #e3e6ec;
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* ---------- 顶部工具条 ---------- */
+#poster-editor .pe-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-bottom: 1px solid #e3e6ec;
+    background: #fafbfd;
+    flex-wrap: wrap;
+}
+
+#poster-editor .pe-tpl-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 200px;
+}
+
+#poster-editor .pe-tpl-info strong {
+    font-size: 14px;
+}
+
+#poster-editor .pe-tpl-code {
+    color: #8a94a6;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+}
+
+#poster-editor .pe-dirty {
+    display: none;
+    color: #ffffff;
+    background: #f59f00;
+    border-radius: 10px;
+    padding: 1px 8px;
+    font-size: 12px;
+}
+
+#poster-editor .pe-zoom,
+#poster-editor .pe-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#poster-editor .pe-zoom-val,
+#poster-editor #pe-zoom-val {
+    min-width: 44px;
+    text-align: center;
+    color: #5a6474;
+}
+
+#poster-editor #pe-zoom-val {
+    width: 52px;
+    padding: 3px 4px;
+    border: 1px solid #ccd3de;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: inherit;
+    background: #ffffff;
+    box-sizing: border-box;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+#poster-editor #pe-zoom-val::-webkit-outer-spin-button,
+#poster-editor #pe-zoom-val::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+#poster-editor #pe-zoom-val:focus {
+    outline: none;
+    border-color: #3c8dbc;
+}
+
+#poster-editor .pe-zoom-unit {
+    color: #5a6474;
+    margin-left: -4px;
+    font-size: 12px;
+}
+
+/* ---------- 按钮（全局：工具栏/面板/弹窗共用） ---------- */
+.pe-btn {
+    display: inline-block;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: #3d4657;
+    background: #ffffff;
+    border: 1px solid #ccd3de;
+    border-radius: 5px;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+    transition: background .15s, border-color .15s, box-shadow .15s, color .15s;
+}
+
+.pe-btn:hover {
+    background: #f2f5fa;
+    border-color: #b3bdcd;
+    color: #222b3a;
+}
+
+.pe-btn:active {
+    background: #e8edf4;
+    box-shadow: inset 0 1px 2px rgba(16, 24, 40, .1);
+}
+
+.pe-btn:focus-visible {
+    outline: 2px solid rgba(60, 141, 188, .35);
+    outline-offset: 1px;
+}
+
+.pe-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.pe-btn-primary,
+.pe-btn-primary:hover,
+.pe-btn-primary:active {
+    color: #ffffff;
+}
+
+.pe-btn-primary {
+    background: #3c8dbc;
+    border-color: #337ea9;
+}
+
+.pe-btn-primary:hover {
+    background: #3479a4;
+    border-color: #2c6a8f;
+}
+
+.pe-btn-primary:active {
+    background: #2c6a8f;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .18);
+}
+
+.pe-btn-success,
+.pe-btn-success:hover,
+.pe-btn-success:active {
+    color: #ffffff;
+}
+
+.pe-btn-success {
+    background: #00a65a;
+    border-color: #009450;
+}
+
+.pe-btn-success:hover {
+    background: #009150;
+    border-color: #007a43;
+}
+
+.pe-btn-success:active {
+    background: #007a43;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .18);
+}
+
+.pe-btn-danger,
+.pe-btn-danger:hover,
+.pe-btn-danger:active {
+    color: #ffffff;
+}
+
+.pe-btn-danger {
+    background: #dd4b39;
+    border-color: #c7402f;
+}
+
+.pe-btn-danger:hover {
+    background: #c73d2c;
+    border-color: #aa3222;
+}
+
+.pe-btn-danger:active {
+    background: #aa3222;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .18);
+}
+
+.pe-btn-mini {
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    border-radius: 4px;
+}
+
+/* ---------- 主体三栏 ---------- */
+#poster-editor .pe-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+/* 左：图层列表 */
+#poster-editor .pe-left {
+    width: 320px;
+    flex-shrink: 0;
+    border-right: 1px solid #e3e6ec;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#poster-editor .pe-add {
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+    border-bottom: 1px solid #eef0f4;
+    flex-wrap: wrap;
+}
+
+#poster-editor .pe-add .pe-btn {
+    flex: 1;
+    padding: 5px 4px;
+    text-align: center;
+    justify-content: center;
+}
+
+#poster-editor #pe-layer-list {
+    list-style: none;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+#poster-editor #pe-layer-list li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 2px;
+    position: relative;
+    white-space: nowrap;
+}
+
+#poster-editor #pe-layer-list li:hover {
+    background: #f2f5f9;
+}
+
+#poster-editor #pe-layer-list li.pe-active {
+    background: #e8f1fa;
+    border-color: #9fc5e8;
+}
+
+#poster-editor #pe-layer-list li.pe-dragging {
+    opacity: .45;
+}
+
+#poster-editor #pe-layer-list li.pe-drop-before {
+    box-shadow: inset 0 2px 0 #3c8dbc;
+}
+
+#poster-editor #pe-layer-list li.pe-drop-after {
+    box-shadow: inset 0 -2px 0 #3c8dbc;
+}
+
+#poster-editor #pe-layer-list .pe-main {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+}
+
+#poster-editor #pe-layer-list .pe-type {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 3px;
+    font-size: 11px;
+    line-height: 16px;
+    color: #ffffff;
+    margin-right: 4px;
+    vertical-align: 1px;
+}
+
+#poster-editor #pe-layer-list .pe-type.t-text {
+    background: #3c8dbc;
+}
+
+#poster-editor #pe-layer-list .pe-type.t-image {
+    background: #00a65a;
+}
+
+#poster-editor #pe-layer-list .pe-type.t-qrcode {
+    background: #8e44ad;
+}
+
+#poster-editor #pe-layer-list .pe-btns {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(255, 255, 255, 0), #ffffff 6px);
+    transition: opacity .12s;
+}
+
+#poster-editor #pe-layer-list li:hover .pe-btns,
+#poster-editor #pe-layer-list li.pe-active .pe-btns {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#poster-editor #pe-layer-list .pe-btns .pe-btn {
+    width: 22px;
+    padding: 2px 0;
+    text-align: center;
+    box-shadow: none;
+    border-radius: 3px;
+}
+
+#poster-editor #pe-layer-list .pe-empty {
+    color: #98a2b3;
+    text-align: center;
+    padding: 16px 0;
+    cursor: default;
+}
+
+#poster-editor .pe-tip {
+    padding: 8px;
+    color: #98a2b3;
+    font-size: 12px;
+    border-top: 1px solid #eef0f4;
+}
+
+/* 中：画布 */
+#poster-editor .pe-center {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+    position: relative;
+    background-color: #eef1f5;
+    background-image: linear-gradient(45deg, #e3e7ed 25%, transparent 25%, transparent 75%, #e3e7ed 75%),
+        linear-gradient(45deg, #e3e7ed 25%, transparent 25%, transparent 75%, #e3e7ed 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 8px 8px;
+}
+
+#poster-editor #pe-canvas-wrap {
+    position: relative;
+    margin: 24px auto;
+}
+
+#poster-editor #pe-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    background: #ffffff;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, .18);
+    overflow: hidden;
+}
+
+#poster-editor .pe-layer {
+    position: absolute;
+    cursor: move;
+    box-sizing: border-box;
+}
+
+#poster-editor .pe-layer.pe-selected {
+    outline: 1px dashed #3c8dbc;
+    outline-offset: 1px;
+}
+
+#poster-editor .pe-layer .pe-resize {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    width: 10px;
+    height: 10px;
+    background: #3c8dbc;
+    border: 1px solid #ffffff;
+    border-radius: 2px;
+    cursor: nwse-resize;
+}
+
+#poster-editor .pe-placeholder {
+    box-sizing: border-box;
+    border: 1px dashed #b8c0cc;
+    background: #f4f6f9;
+    color: #98a2b3;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    word-break: break-all;
+    padding: 2px;
+}
+
+#poster-editor .pe-placeholder-tip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #7d8ba0;
+    background: rgba(255, 255, 255, .72);
+    padding: 2px 6px;
+    pointer-events: none;
+}
+
+/* 右：属性面板 */
+#poster-editor .pe-right {
+    width: 368px;
+    flex-shrink: 0;
+    border-left: 1px solid #e3e6ec;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+#poster-editor .pe-tabs {
+    display: flex;
+    border-bottom: 1px solid #e3e6ec;
+    background: #fafbfd;
+}
+
+#poster-editor .pe-tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    cursor: pointer;
+    color: #5a6474;
+    border-bottom: 2px solid transparent;
+}
+
+#poster-editor .pe-tab:hover {
+    color: #3c8dbc;
+}
+
+#poster-editor .pe-tab.active {
+    color: #3c8dbc;
+    border-bottom-color: #3c8dbc;
+    font-weight: 600;
+}
+
+#poster-editor .pe-tab-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+}
+
+#poster-editor .pe-src-actions {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+#poster-editor .pe-form-row {
+    margin-bottom: 8px;
+}
+
+#poster-editor .pe-form-row > label {
+    display: block;
+    color: #7a8496;
+    font-size: 12px;
+    font-weight: 400;
+    margin-bottom: 3px;
+}
+
+#poster-editor .pe-form-row label em {
+    font-style: normal;
+    color: #b8c0cc;
+}
+
+#poster-editor .pe-inline {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+#poster-editor .pe-inline > * {
+    min-width: 0;
+}
+
+#poster-editor .pe-inline select {
+    flex: 1;
+    width: auto;
+}
+
+#poster-editor .pe-form-row .pe-inline input[type="number"] {
+    width: 120px;
+    flex: 0 0 120px;
+    text-align: right;
+}
+
+#poster-editor .pe-form-row .pe-inline input:disabled {
+    background: #f0f2f5;
+    color: #9aa4b2;
+    cursor: not-allowed;
+}
+
+#poster-editor .pe-form-row input[type="text"],
+#poster-editor .pe-form-row input[type="number"],
+#poster-editor .pe-form-row select,
+#poster-editor .pe-form-row textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 4px 6px;
+    border: 1px solid #ccd2db;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: inherit;
+    background: #ffffff;
+    color: #333333;
+}
+
+#poster-editor .pe-form-row textarea {
+    resize: vertical;
+    min-height: 52px;
+    font-family: Consolas, monospace;
+}
+
+#poster-editor .pe-form-row input:hover,
+#poster-editor .pe-form-row select:hover,
+#poster-editor .pe-form-row textarea:hover {
+    border-color: #b3bdcd;
+}
+
+#poster-editor .pe-form-row input:focus,
+#poster-editor .pe-form-row select:focus,
+#poster-editor .pe-form-row textarea:focus {
+    outline: none;
+    border-color: #3c8dbc;
+    box-shadow: 0 0 0 3px rgba(60, 141, 188, .1);
+}
+
+#poster-editor .pe-form-row input[type="color"] {
+    width: 34px;
+    height: 26px;
+    padding: 1px;
+    border: 1px solid #ccd2db;
+    border-radius: 4px;
+    background: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+#poster-editor .pe-form-row input[type="range"] {
+    flex: 1;
+}
+
+#poster-editor .pe-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #5a6474;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#poster-editor .pe-section-title {
+    color: #8a94a6;
+    font-size: 12px;
+    margin: 4px 0 8px;
+    font-weight: 600;
+}
+
+#poster-editor .pe-layer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+#poster-editor .pe-layer-head .pe-type-badge {
+    font-size: 11px;
+    color: #ffffff;
+    background: #5a6474;
+    border-radius: 3px;
+    padding: 2px 8px;
+}
+
+#poster-editor .pe-empty-tip {
+    color: #98a2b3;
+    text-align: center;
+    padding: 24px 0;
+}
+
+#poster-editor .pe-row2 {
+    display: flex;
+    gap: 8px;
+}
+
+#poster-editor .pe-row2 > .pe-form-row {
+    flex: 1;
+}
+
+#poster-editor .pe-json-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.pe-tip-inline {
+    color: #98a2b3;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+}
+
+#poster-editor #pe-json {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 300px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    padding: 8px;
+    border: 1px solid #ccd2db;
+    border-radius: 4px;
+    resize: vertical;
+    background: #ffffff;
+    color: #333333;
+}
+
+/* ---------- 渲染预览遮罩 ---------- */
+#pe-preview-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 24, 32, .62);
+    z-index: 99999;
+    cursor: pointer;
+    overflow: auto;
+}
+
+#pe-preview-overlay.pe-show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+#pe-preview-overlay .pe-preview-box {
+    max-width: 92%;
+    max-height: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 12px 48px rgba(16, 24, 40, .3), 0 2px 8px rgba(16, 24, 40, .14);
+    overflow: hidden;
+}
+
+#pe-preview-overlay img {
+    display: block;
+    max-width: 100%;
+    /* 100vh - 遮罩上下 padding(48) - 盒上下 padding(24)，保证图片加内边距不超过遮罩内容区，盒不会被 flex 压缩 */
+    max-height: calc(100vh - 72px);
+}
+
+#pe-preview-overlay .pe-preview-loading {
+    color: #ffffff;
+    font-size: 14px;
+    padding: 40px 60px;
+}
+
+/* ---------- 变量试填弹窗 ---------- */
+#pe-vars-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 24, 32, .5);
+    z-index: 99998;
+    overflow: auto;
+}
+
+#pe-vars-overlay.pe-show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.pe-vars-box {
+    width: 460px;
+    max-width: 94%;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 12px 48px rgba(16, 24, 40, .28), 0 2px 8px rgba(16, 24, 40, .12);
+    overflow: hidden;
+}
+
+.pe-vars-box .pe-vars-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e9edf3;
+    background: #f7f9fc;
+    font-weight: 600;
+    font-size: 14px;
+    color: #222b3a;
+}
+
+.pe-vars-box .pe-vars-list {
+    padding: 14px 16px 6px;
+    overflow-y: auto;
+}
+
+.pe-vars-box .pe-vars-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.pe-vars-box .pe-vars-name {
+    flex-shrink: 0;
+    width: 150px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12px;
+    color: #4a5568;
+    background: #f4f6fa;
+    border-radius: 4px;
+    padding: 3px 8px;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pe-vars-box .pe-vars-row input {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 5px 10px;
+    border: 1px solid #ccd3de;
+    border-radius: 5px;
+    font-size: 13px;
+    color: #222b3a;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.pe-vars-box .pe-vars-row input:hover {
+    border-color: #b3bdcd;
+}
+
+.pe-vars-box .pe-vars-row input:focus {
+    outline: none;
+    border-color: #3c8dbc;
+    box-shadow: 0 0 0 3px rgba(60, 141, 188, .12);
+}
+
+.pe-vars-box .pe-vars-bar {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: 1px solid #e9edf3;
+    background: #f7f9fc;
+}
+
+.pe-vars-box .pe-empty-tip {
+    padding: 22px 16px;
+    color: #98a2b3;
+    text-align: center;
+}
+
+/* ---------- Toast ---------- */
+#pe-toast {
+    display: none;
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100000;
+    padding: 8px 22px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #ffffff;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, .25);
+}
+
+#pe-toast.pe-ok {
+    display: block;
+    background: #00a65a;
+}
+
+#pe-toast.pe-err {
+    display: block;
+    background: #dd4b39;
+}

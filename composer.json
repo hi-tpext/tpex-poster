@@ -1,0 +1,31 @@
+{
+    "name": "ichynul/tpex-poster",
+    "description": "tpext poster engine extension: template-based poster rendering for thinkphp",
+    "type": "library",
+    "keywords": [
+        "thinkphp",
+        "tpext",
+        "poster",
+        "image"
+    ],
+    "license": "Apache-2.0",
+    "authors": [
+        {
+            "name": "ichynul",
+            "email": "ichynul@outlook.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.0",
+        "intervention/image": "^3",
+        "chillerlan/php-qrcode": "^5"
+    },
+    "autoload": {
+        "psr-4": {
+            "tpext\\poster\\": "./"
+        },
+        "files": [
+            "./helper.php"
+        ]
+    }
+}
